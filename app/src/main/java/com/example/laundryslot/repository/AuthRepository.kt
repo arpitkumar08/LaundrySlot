@@ -11,28 +11,28 @@ class AuthRepository(context: Context) {
     }
 
     fun getUserRole(): UserRole {
-        val roleStr = prefs.getString("user_role", UserRole.STUDENT.name) ?: UserRole.STUDENT.name
+        val roleStr = prefs.getString("user_role", UserRole.CUSTOMER.name) ?: UserRole.CUSTOMER.name
         return try {
             UserRole.valueOf(roleStr)
         } catch (e: Exception) {
-            UserRole.STUDENT
+            UserRole.CUSTOMER
         }
     }
 
-    fun getStudentName(): String {
-        return prefs.getString("student_name", "") ?: ""
+    fun getCustomerName(): String {
+        return prefs.getString("customer_name", "") ?: ""
     }
 
-    fun getStudentId(): String {
-        return prefs.getString("student_id", "") ?: ""
+    fun getCustomerId(): String {
+        return prefs.getString("customer_id", "") ?: ""
     }
 
-    fun loginStudent(name: String, studentId: String) {
+    fun loginCustomer(name: String, customerId: String) {
         prefs.edit().apply {
             putBoolean("is_logged_in", true)
-            putString("user_role", UserRole.STUDENT.name)
-            putString("student_name", name)
-            putString("student_id", studentId)
+            putString("user_role", UserRole.CUSTOMER.name)
+            putString("customer_name", name)
+            putString("customer_id", customerId)
             apply()
         }
     }
@@ -41,8 +41,8 @@ class AuthRepository(context: Context) {
         prefs.edit().apply {
             putBoolean("is_logged_in", true)
             putString("user_role", UserRole.ADMIN.name)
-            putString("student_name", "Administrator")
-            putString("student_id", "ADMIN-01")
+            putString("customer_name", "Administrator")
+            putString("customer_id", "ADMIN-01")
             apply()
         }
     }

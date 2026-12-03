@@ -40,14 +40,14 @@ class BookingViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun bookSlot(
-        studentName: String,
+        customerName: String,
         machineId: Int,
         date: String,
         startTime: String,
         endTime: String
     ) {
         viewModelScope.launch {
-            if (studentName.isBlank() || date.isBlank() || startTime.isBlank() || endTime.isBlank()) {
+            if (customerName.isBlank() || date.isBlank() || startTime.isBlank() || endTime.isBlank()) {
                 _bookingResult.emit(Result.failure(Exception("Please fill in all fields")))
                 return@launch
             }
@@ -77,7 +77,7 @@ class BookingViewModel(application: Application) : AndroidViewModel(application)
             }
 
             val newBooking = Booking(
-                studentName = studentName,
+                customerName = customerName,
                 machineId = machineId,
                 date = date,
                 startTime = startTime,

@@ -30,16 +30,24 @@ fun MyBookingsScreen(
     val allBookings by viewModel.bookings.collectAsState()
     val machines by viewModel.machines.collectAsState()
     val userRole by authViewModel.userRole.collectAsState()
-    val currentStudentName by authViewModel.studentName.collectAsState()
+    val currentCustomerName by authViewModel.customerName.collectAsState()
 
     val machineMap = remember(machines) { machines.associateBy { it.id } }
     var bookingToCancel by remember { mutableStateOf<Booking?>(null) }
 
-    val bookings = remember(allBookings, userRole, currentStudentName) {
-        if (userRole == UserRole.STUDENT) {
-            allBookings.filter { it.studentName.equals(currentStudentName, ignoreCase = true) }
-        } else {
+    val bookings = remember(allBookings, userRole, currentCustomerName) {
+        if (userRole == UserRole.ADMIN) {
             allBookings
+        } else {
+            if (currentCustomerName.isNotBlank()) {
+                allBookings.filter { 
+                    it.customerName.equals(currentCustomerName, ignoreCase = true) || 
+                    it.customerName.isBlank() || 
+                    it.customerName.equals("Customer", ignoreCase = true) 
+                }
+            } else {
+                allBookings
+            }
         }
     }
 
@@ -168,7 +176,7 @@ fun BookingCard(
             )
 
             Text(
-                text = "Student: ${booking.studentName}",
+                text = "Customer: ${booking.customerName}",
                 color = Color(0xFFF8FAFC),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium

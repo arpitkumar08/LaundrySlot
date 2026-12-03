@@ -30,12 +30,12 @@ fun BookSlotScreen(
 ) {
     val machines by viewModel.machines.collectAsState()
     val userRole by authViewModel.userRole.collectAsState()
-    val currentStudentName by authViewModel.studentName.collectAsState()
+    val currentCustomerName by authViewModel.customerName.collectAsState()
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var studentName by remember { mutableStateOf(currentStudentName) }
+    var customerName by remember { mutableStateOf(currentCustomerName) }
     var selectedMachine by remember { mutableStateOf<Machine?>(null) }
     var expanded by remember { mutableStateOf(false) }
     var date by remember { mutableStateOf("2026-12-01") }
@@ -87,9 +87,9 @@ fun BookSlotScreen(
             )
 
             OutlinedTextField(
-                value = studentName,
-                onValueChange = { studentName = it },
-                label = { Text("Student Name") },
+                value = customerName,
+                onValueChange = { customerName = it },
+                label = { Text("Customer Name") },
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color(0xFFF97316),
@@ -208,7 +208,7 @@ fun BookSlotScreen(
                 onClick = {
                     selectedMachine?.let { machine ->
                         viewModel.bookSlot(
-                            studentName = studentName,
+                            customerName = customerName,
                             machineId = machine.id,
                             date = date,
                             startTime = startTime,

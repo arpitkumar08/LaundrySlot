@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,11 +19,11 @@ fun LoginScreen(
     authViewModel: AuthViewModel,
     onLoginSuccess: () -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Student, 1 = Admin
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Customer, 1 = Admin
     
-    // Student fields
-    var studentName by remember { mutableStateOf("") }
-    var studentId by remember { mutableStateOf("") }
+    // Customer fields
+    var customerName by remember { mutableStateOf("") }
+    var customerId by remember { mutableStateOf("") }
 
     // Admin fields
     var adminUser by remember { mutableStateOf("") }
@@ -58,7 +57,7 @@ fun LoginScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Hostel Machine Availability & Booking",
+                    text = "Commercial Laundry Machine Availability & Booking",
                     color = Color(0xFF94A3B8),
                     fontSize = 13.sp
                 )
@@ -74,7 +73,7 @@ fun LoginScreen(
                     Tab(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0; errorMessage = null },
-                        text = { Text("Student", color = if (selectedTab == 0) Color(0xFFF97316) else Color(0xFF94A3B8)) }
+                        text = { Text("Customer", color = if (selectedTab == 0) Color(0xFFF97316) else Color(0xFF94A3B8)) }
                     )
                     Tab(
                         selected = selectedTab == 1,
@@ -86,11 +85,11 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 if (selectedTab == 0) {
-                    // Student Login Form
+                    // Customer Login Form
                     OutlinedTextField(
-                        value = studentName,
-                        onValueChange = { studentName = it; errorMessage = null },
-                        label = { Text("Student Name") },
+                        value = customerName,
+                        onValueChange = { customerName = it; errorMessage = null },
+                        label = { Text("Customer Name") },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color(0xFFF97316),
@@ -104,9 +103,9 @@ fun LoginScreen(
                     )
 
                     OutlinedTextField(
-                        value = studentId,
-                        onValueChange = { studentId = it; errorMessage = null },
-                        label = { Text("Student ID (e.g., S102938)") },
+                        value = customerId,
+                        onValueChange = { customerId = it; errorMessage = null },
+                        label = { Text("Customer ID / Phone (e.g., C102938)") },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color(0xFFF97316),
@@ -123,7 +122,7 @@ fun LoginScreen(
 
                     Button(
                         onClick = {
-                            val result = authViewModel.loginStudent(studentName, studentId)
+                            val result = authViewModel.loginCustomer(customerName, customerId)
                             result.fold(
                                 onSuccess = { onLoginSuccess() },
                                 onFailure = { err -> errorMessage = err.message }
@@ -133,7 +132,7 @@ fun LoginScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF97316)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Student Login", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("Customer Login", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 } else {
                     // Admin Login Form

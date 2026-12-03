@@ -23,8 +23,8 @@ fun ProfileScreen(
     navController: NavController
 ) {
     val userRole by authViewModel.userRole.collectAsState()
-    val studentName by authViewModel.studentName.collectAsState()
-    val studentId by authViewModel.studentId.collectAsState()
+    val customerName by authViewModel.customerName.collectAsState()
+    val customerId by authViewModel.customerId.collectAsState()
 
     Scaffold(
         topBar = {
@@ -61,16 +61,16 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = studentName.take(1).uppercase(),
+                            text = customerName.take(1).uppercase(),
                             color = Color.White,
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(text = studentName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(text = customerName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text(text = "Role: $userRole", color = Color(0xFF38BDF8), fontSize = 14.sp)
-                    Text(text = "ID: $studentId", color = Color(0xFF94A3B8), fontSize = 14.sp)
+                    Text(text = "ID: $customerId", color = Color(0xFF94A3B8), fontSize = 14.sp)
                 }
             }
 

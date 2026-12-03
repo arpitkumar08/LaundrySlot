@@ -1,6 +1,6 @@
 package com.example.laundryslot.auth
 
 enum class UserRole {
-    STUDENT,
+    CUSTOMER,
     ADMIN
 }

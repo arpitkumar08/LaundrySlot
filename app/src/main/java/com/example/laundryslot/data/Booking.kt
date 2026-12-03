@@ -2,7 +2,7 @@ package com.example.laundryslot.data
 
 data class Booking(
     val id: Int = 0,
-    val studentName: String,
+    val customerName: String,
     val machineId: Int,
     val date: String,
     val startTime: String,

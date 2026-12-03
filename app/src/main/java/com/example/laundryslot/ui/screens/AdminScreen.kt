@@ -28,6 +28,8 @@ fun AdminScreen(
     navController: NavController
 ) {
     val machines by machineViewModel.machines.collectAsState()
+    val weatherStatus by machineViewModel.weatherStatus.collectAsState()
+    val lunchBreakStatus by machineViewModel.lunchBreakStatus.collectAsState()
     val userRole by authViewModel.userRole.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
@@ -69,23 +71,150 @@ fun AdminScreen(
         },
         containerColor = Color(0xFF0B1120)
     ) { innerPadding ->
-        if (machines.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = "No machines found", color = Color(0xFF94A3B8))
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Weather & Clothes Acceptance Status",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                        Text(
+                            text = "Current: $weatherStatus",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 14.sp
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    machineViewModel.updateWeatherStatus("Accepting Clothes - Sunny & Good", userRole) { err ->
+                                        scope.launch { snackbarHostState.showSnackbar(err) }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22C55E)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text("Accepting", fontSize = 12.sp)
+                            }
+                            Button(
+                                onClick = {
+                                    machineViewModel.updateWeatherStatus("Not Accepting - Heavy Rain", userRole) { err ->
+                                        scope.launch { snackbarHostState.showSnackbar(err) }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text("Rain / Pause", fontSize = 12.sp)
+                            }
+                            Button(
+                                onClick = {
+                                    machineViewModel.updateWeatherStatus("Suspended due to Bad Weather", userRole) { err ->
+                                        scope.launch { snackbarHostState.showSnackbar(err) }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF97316)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text("Suspended", fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Lunch Break Management Card for Admin
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Lunch Break Status",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                        Text(
+                            text = "Current: $lunchBreakStatus",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 14.sp
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    machineViewModel.updateLunchBreakStatus("Open / Operating (No Lunch Break)", userRole) { err ->
+                                        scope.launch { snackbarHostState.showSnackbar(err) }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22C55E)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text("Open", fontSize = 12.sp)
+                            }
+                            Button(
+                                onClick = {
+                                    machineViewModel.updateLunchBreakStatus("Closed for Lunch (1:00 PM - 2:00 PM)", userRole) { err ->
+                                        scope.launch { snackbarHostState.showSnackbar(err) }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF97316)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text("Lunch Break", fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+
+            if (machines.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(100.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "No machines found", color = Color(0xFF94A3B8))
+                    }
+                }
+            } else {
                 items(machines) { machine ->
                     AdminMachineCard(
                         machine = machine,

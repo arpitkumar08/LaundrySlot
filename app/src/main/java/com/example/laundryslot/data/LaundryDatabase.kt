@@ -18,6 +18,19 @@ class LaundryDatabase(context: Context) {
     )
 
     private val _bookings = MutableStateFlow<List<Booking>>(emptyList())
+    private val _weatherStatus = MutableStateFlow("Accepting Clothes - Sunny & Good Weather")
+    private val _lunchBreakStatus = MutableStateFlow("Open / Operating (No Lunch Break)")
+
+    val weatherStatus = _weatherStatus.asStateFlow()
+    val lunchBreakStatus = _lunchBreakStatus.asStateFlow()
+
+    fun updateWeatherStatus(status: String) {
+        _weatherStatus.value = status
+    }
+
+    fun updateLunchBreakStatus(status: String) {
+        _lunchBreakStatus.value = status
+    }
 
     val machineDao: MachineDao = object : MachineDao {
         override fun getAllMachines(): Flow<List<Machine>> = _machines.asStateFlow()

@@ -29,13 +29,9 @@ fun HomeScreen(
     onNavigateToMachines: () -> Unit,
     onNavigateToBookSlot: () -> Unit
 ) {
-    val total by viewModel.totalMachines.collectAsState()
-    val available by viewModel.availableMachinesCount.collectAsState()
-    val occupied by viewModel.occupiedMachinesCount.collectAsState()
-    val maintenance by viewModel.maintenanceMachinesCount.collectAsState()
     val availableList by viewModel.availableMachinesList.collectAsState()
     val userRole by authViewModel.userRole.collectAsState()
-    val studentName by authViewModel.studentName.collectAsState()
+    val customerName by authViewModel.customerName.collectAsState()
 
     Scaffold(
         bottomBar = { LaundryBottomBar(navController = navController, userRole = userRole) },
@@ -49,7 +45,7 @@ fun HomeScreen(
         ) {
             // App Header
             Text(
-                text = "Welcome, $studentName",
+                text = "Welcome, $customerName",
                 color = Color.White,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold
@@ -62,23 +58,102 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Dashboard Stats Grid
-            Row(
+            // Weather & Clothes Acceptance Status Banner
+            val weatherStatus by viewModel.weatherStatus.collectAsState()
+            val isAccepting = weatherStatus.lowercase().let {
+                it.contains("accept") && !it.contains("not") && !it.contains("rain") && !it.contains("suspend")
+            }
+            val bannerColor = if (isAccepting) Color(0xFF22C55E) else Color(0xFFEF4444)
+
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
             ) {
-                StatCard(title = "Total", count = total, color = Color(0xFF38BDF8), modifier = Modifier.weight(1f))
-                StatCard(title = "Available", count = available, color = Color(0xFF22C55E), modifier = Modifier.weight(1f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Weather & Clothes Status",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = weatherStatus,
+                            color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .background(bannerColor.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = if (isAccepting) "Accepting" else "Paused",
+                            color = bannerColor,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Row(
+            // Lunch Break Status Banner
+            val lunchBreakStatus by viewModel.lunchBreakStatus.collectAsState()
+            val isLunchClosed = lunchBreakStatus.lowercase().contains("closed") || lunchBreakStatus.lowercase().contains("break")
+            val lunchColor = if (!isLunchClosed) Color(0xFF22C55E) else Color(0xFFF97316)
+
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
             ) {
-                StatCard(title = "Occupied", count = occupied, color = Color(0xFFEF4444), modifier = Modifier.weight(1f))
-                StatCard(title = "Maintenance", count = maintenance, color = Color(0xFFF97316), modifier = Modifier.weight(1f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Lunch Break Status",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = lunchBreakStatus,
+                            color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .background(lunchColor.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = if (!isLunchClosed) "Open" else "Break",
+                            color = lunchColor,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -148,26 +223,6 @@ fun HomeScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun StatCard(title: String, count: Int, color: Color, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Text(text = title, color = Color(0xFF94A3B8), fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = count.toString(), color = color, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

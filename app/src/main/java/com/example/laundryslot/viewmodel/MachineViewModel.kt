@@ -7,16 +7,22 @@ import com.example.laundryslot.auth.UserRole
 import com.example.laundryslot.data.LaundryDatabase
 import com.example.laundryslot.data.Machine
 import com.example.laundryslot.repository.MachineRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class MachineViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: MachineRepository
+    private val database = LaundryDatabase.getDatabase(application)
 
     val machines: StateFlow<List<Machine>>
+
+    val weatherStatus = database.weatherStatus
+    val lunchBreakStatus = database.lunchBreakStatus
 
     val totalMachines: StateFlow<Int>
     val availableMachinesCount: StateFlow<Int>
@@ -94,5 +100,21 @@ class MachineViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             repository.delete(machine)
         }
+    }
+
+    fun updateWeatherStatus(newStatus: String, userRole: UserRole, onError: (String) -> Unit) {
+        if (userRole != UserRole.ADMIN) {
+            onError("Unauthorized: Only administrators can update weather/clothes status")
+            return
+        }
+        database.updateWeatherStatus(newStatus.trim())
+    }
+
+    fun updateLunchBreakStatus(newStatus: String, userRole: UserRole, onError: (String) -> Unit) {
+        if (userRole != UserRole.ADMIN) {
+            onError("Unauthorized: Only administrators can update lunch break status")
+            return
+        }
+        database.updateLunchBreakStatus(newStatus.trim())
     }
 }

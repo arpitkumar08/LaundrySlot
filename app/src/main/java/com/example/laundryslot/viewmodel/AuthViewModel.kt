@@ -18,21 +18,21 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _userRole = MutableStateFlow(authRepository.getUserRole())
     val userRole: StateFlow<UserRole> = _userRole.asStateFlow()
 
-    private val _studentName = MutableStateFlow(authRepository.getStudentName())
-    val studentName: StateFlow<String> = _studentName.asStateFlow()
+    private val _customerName = MutableStateFlow(authRepository.getCustomerName())
+    val customerName: StateFlow<String> = _customerName.asStateFlow()
 
-    private val _studentId = MutableStateFlow(authRepository.getStudentId())
-    val studentId: StateFlow<String> = _studentId.asStateFlow()
+    private val _customerId = MutableStateFlow(authRepository.getCustomerId())
+    val customerId: StateFlow<String> = _customerId.asStateFlow()
 
-    fun loginStudent(name: String, id: String): Result<Unit> {
+    fun loginCustomer(name: String, id: String): Result<Unit> {
         if (name.isBlank() || id.isBlank()) {
-            return Result.failure(IllegalArgumentException("Please enter both Student Name and Student ID"))
+            return Result.failure(IllegalArgumentException("Please enter both Customer Name and Customer ID"))
         }
-        authRepository.loginStudent(name.trim(), id.trim())
+        authRepository.loginCustomer(name.trim(), id.trim())
         _isLoggedIn.value = true
-        _userRole.value = UserRole.STUDENT
-        _studentName.value = name.trim()
-        _studentId.value = id.trim()
+        _userRole.value = UserRole.CUSTOMER
+        _customerName.value = name.trim()
+        _customerId.value = id.trim()
         return Result.success(Unit)
     }
 
@@ -43,16 +43,16 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         authRepository.loginAdmin()
         _isLoggedIn.value = true
         _userRole.value = UserRole.ADMIN
-        _studentName.value = "Administrator"
-        _studentId.value = "ADMIN-01"
+        _customerName.value = "Administrator"
+        _customerId.value = "ADMIN-01"
         return Result.success(Unit)
     }
 
     fun logout() {
         authRepository.logout()
         _isLoggedIn.value = false
-        _userRole.value = UserRole.STUDENT
-        _studentName.value = ""
-        _studentId.value = ""
+        _userRole.value = UserRole.CUSTOMER
+        _customerName.value = ""
+        _customerId.value = ""
     }
 }
